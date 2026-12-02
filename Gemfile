@@ -4,7 +4,7 @@ ruby "4.0.10"
 
 gem "rails", "~> 8.1.4.1"
 gem "pg", ">= 0.18", "< 2.0"
-gem "puma", "~> 8.0"
+gem "puma", "~> 8.1"
 gem "rack-cors"
 gem "bcrypt"
 gem "doorkeeper"
