@@ -188,6 +188,43 @@ RSpec.describe "users", type: :request do
         expect(response_body["errors"]).to be_an(Array)
       end
 
+      it "rejects a password shorter than 8 characters" do
+        body = {
+          data: {
+            type: "users",
+            attributes: {
+              email: "test@example.com",
+              password: "1234567"
+            }
+          }
+        }
+
+        expect {
+          post "/users", headers: json_api_headers, params: body.to_json
+        }.not_to change(User, :count)
+
+        expect(response.status).to eq(422)
+        response_body = JSON.parse(response.body)
+        expect(response_body["errors"].map { |e| e["detail"] })
+          .to contain_exactly(match(/password is too short/i))
+      end
+
+      it "accepts a password of exactly 8 characters" do
+        body = {
+          data: {
+            type: "users",
+            attributes: {
+              email: "test@example.com",
+              password: "12345678"
+            }
+          }
+        }
+
+        post "/users", headers: json_api_headers, params: body.to_json
+
+        expect(response.status).to eq(201)
+      end
+
       it "returns error when email is already taken" do
         create(:user, email: "existing@example.com")
 
@@ -243,6 +280,21 @@ RSpec.describe "users", type: :request do
         expect {
           post "/users", headers: json_api_headers, params: body.to_json
         }.not_to change(User, :count)
+      end
+    end
+
+    context "when an existing user has a password shorter than 8 characters" do
+      it "still allows them to log in" do
+        build(:user, email: "old@example.com", password: "short").save!(validate: false)
+
+        post "/oauth/token", params: {
+          grant_type: "password",
+          username: "old@example.com",
+          password: "short"
+        }
+
+        expect(response.status).to eq(200)
+        expect(JSON.parse(response.body)).to have_key("access_token")
       end
     end
 
