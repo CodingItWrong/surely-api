@@ -67,7 +67,7 @@ All user endpoints follow the JSON:API specification and use `Content-Type: appl
       "type": "users",
       "attributes": {
         "email": "{string - user's email address}",
-        "password": "{string - user's password}"
+        "password": "{string - user's password, at least 8 characters}"
       }
     }
   }
